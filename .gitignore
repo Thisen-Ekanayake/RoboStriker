@@ -1,0 +1,22 @@
+# Python / venv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runs, checkpoints, videos, logs
+runs/
+*.mp4
+*.log
+.install.log
+
+# JAX / editor
+.jax_cache/
+.vscode/
+.idea/
+
+# Other
+*.txt
+
+# Exclude
+!requirements.txt
