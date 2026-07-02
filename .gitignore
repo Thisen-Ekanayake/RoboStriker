@@ -17,6 +17,7 @@ runs/
 
 # Other
 *.txt
+*.pdf
 
 # Exclude
 !requirements.txt
