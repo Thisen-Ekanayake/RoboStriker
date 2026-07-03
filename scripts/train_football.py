@@ -33,7 +33,12 @@ HERE = Path(__file__).resolve().parent
 RUNS = HERE.parent / "runs"
 
 
-def render_rollout(env, make_inference_fn, params, out_path: Path, steps: int = 500):
+# Named video resolutions (height, width), all 16:9.
+VIDEO_RES = {"1080": (1080, 1920), "720": (720, 1280), "480": (480, 854)}
+
+
+def render_rollout(env, make_inference_fn, params, out_path: Path,
+                   steps: int = 500, res: str = "1080"):
     policy = jax.jit(make_inference_fn(params, deterministic=True))
     reset = jax.jit(env.reset)
     step = jax.jit(env.step)
@@ -50,9 +55,10 @@ def render_rollout(env, make_inference_fn, params, out_path: Path, steps: int = 
             rng, k = jax.random.split(rng)
             state = reset(k)
 
-    frames = env.render(rollout, camera="track")
+    height, width = VIDEO_RES[res]
+    frames = env.render(rollout, camera="track", height=height, width=width)
     media.write_video(str(out_path), frames, fps=1.0 / env.dt)
-    print("wrote", out_path)
+    print(f"wrote {out_path} ({width}x{height})")
 
 
 def main() -> int:
@@ -66,6 +72,8 @@ def main() -> int:
                    help="disable the PPO-side domain randomization")
     p.add_argument("--impl", default="jax", choices=["jax", "warp"])
     p.add_argument("--no-video", action="store_true")
+    p.add_argument("--video-res", default="1080", choices=list(VIDEO_RES),
+                   help="eval video resolution (default 1080p)")
     args = p.parse_args()
 
     robostriker.register()
@@ -126,7 +134,8 @@ def main() -> int:
 
     if not args.no_video:
         try:
-            render_rollout(eval_env, make_inference_fn, params, run_dir / "eval.mp4")
+            render_rollout(eval_env, make_inference_fn, params, run_dir / "eval.mp4",
+                           res=args.video_res)
         except Exception as e:
             print("video render skipped:", e)
 
