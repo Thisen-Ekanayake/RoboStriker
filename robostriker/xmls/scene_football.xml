@@ -1,0 +1,82 @@
+<mujoco model="go2 football scene">
+  <!--
+    RoboStriker football pitch: Unitree Go2 (feet-only) + a free-joint football +
+    two goals. The target goal (+x) is green, the own goal (-x) is red. Goals are
+    visual-only (non-colliding); scoring is detected geometrically in football.py.
+
+    qpos layout (nq = 26):
+      [0:7]   robot free joint (xyz + quat)
+      [7:19]  12 leg joints
+      [19:26] ball free joint (xyz + quat)
+  -->
+  <include file="go2_mjx_feetonly.xml"/>
+
+  <statistic center="0 0 0.1" extent="0.8" meansize="0.05"/>
+
+  <visual>
+    <headlight diffuse=".8 .8 .8" ambient=".2 .2 .2" specular="1 1 1"/>
+    <rgba force="1 0 0 1"/>
+    <global azimuth="120" elevation="-20"/>
+    <map force="0.01"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.6 0.75 0.9" rgb2="0.9 0.95 1.0" width="512" height="512"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.30 0.55 0.30"
+      rgb2="0.25 0.48 0.25" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="10 10" reflectance="0.05"/>
+    <material name="ball_mat" rgba="0.95 0.5 0.1 1"/>
+    <material name="goal_target_mat" rgba="0.2 0.85 0.3 1"/>
+    <material name="goal_own_mat" rgba="0.85 0.25 0.2 1"/>
+    <material name="goal_mouth_mat" rgba="0.2 0.85 0.3 0.15"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" size="0 0 0.01" type="plane" material="groundplane" contype="1" conaffinity="0"
+      priority="1" friction="0.6" condim="3"/>
+
+    <!-- Target goal at +x (attack this one). Visual only. -->
+    <body name="goal_target" pos="3.0 0 0">
+      <geom type="capsule" fromto="0 -0.75 0 0 -0.75 0.55" size="0.03" material="goal_target_mat" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0  0.75 0 0  0.75 0.55" size="0.03" material="goal_target_mat" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 -0.75 0.55 0 0.75 0.55" size="0.03" material="goal_target_mat" contype="0" conaffinity="0"/>
+      <geom type="box" pos="0.05 0 0.275" size="0.01 0.75 0.275" material="goal_mouth_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Own goal at -x. Visual only. -->
+    <body name="goal_own" pos="-3.0 0 0">
+      <geom type="capsule" fromto="0 -0.75 0 0 -0.75 0.55" size="0.03" material="goal_own_mat" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0  0.75 0 0  0.75 0.55" size="0.03" material="goal_own_mat" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 -0.75 0.55 0 0.75 0.55" size="0.03" material="goal_own_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Football: free body, collides with floor (contype 1) and feet (conaffinity 1). -->
+    <body name="ball" pos="1.0 0 0.11">
+      <freejoint name="ball_free"/>
+      <inertial pos="0 0 0" mass="0.43" diaginertia="0.00208 0.00208 0.00208"/>
+      <geom name="ball" type="sphere" size="0.11" material="ball_mat" contype="1" conaffinity="1"
+        condim="6" friction="0.6 0.02 0.02" solref="0.02 1" solimp="0.9 0.95 0.001"/>
+    </body>
+  </worldbody>
+
+  <sensor>
+    <!-- Feet-floor contacts (for gait / air-time rewards). -->
+    <contact name="FR_floor_found" geom1="FR" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="FL_floor_found" geom1="FL" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="RL_floor_found" geom1="RL" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="RR_floor_found" geom1="RR" geom2="floor" reduce="mindist" num="1" data="found"/>
+
+    <!-- Ball state. -->
+    <framepos objtype="body" objname="ball" name="ball_pos"/>
+    <framelinvel objtype="body" objname="ball" name="ball_linvel"/>
+  </sensor>
+
+  <keyframe>
+    <key name="home"
+      qpos="0 0 0.27 1 0 0 0
+            0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8
+            1.0 0 0.11 1 0 0 0"
+      ctrl="0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8"/>
+  </keyframe>
+</mujoco>
