@@ -60,9 +60,36 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ```
 
-## Next steps (RoboStriker research)
-The built-in Unitree envs here are **Go1** based (`Go1JoystickFlatTerrain`, `Go1JoystickRoughTerrain`,
-`Go1Getup`, ...). The **Go2** model ships in Menagerie as `unitree_go2`. The follow-up work is to build
-the custom **Go2 + ball + goals football environment** from the proposal — domain randomisation across
-friction/mass/motor-strength/pushes/ball-contact, latency-history observations, energy-penalising and
-hierarchical rewards, and the kick primitive — reusing this locomotion pipeline as the base.
+## RoboStriker football env (`Go2Football`)
+The custom football task from the proposal is implemented in the **`robostriker/`** package: a Unitree
+**Go2 Edu + football + two goals** MJX environment that the Go2 must dribble the ball into the +x goal.
+It is registered into MuJoCo Playground's registry as **`Go2Football`**.
+
+```bash
+source env.sh
+python scripts/smoke_test_football.py            # build the Go2+ball+goals model and step it
+python scripts/train_football.py --quick         # short end-to-end PPO run (+ checkpoint + eval.mp4)
+python scripts/train_football.py --num-envs 4096 # fuller run (drop to 2048/1024 for less VRAM)
+```
+
+What the env implements (each maps to a gap in the proposal):
+
+| Proposal item | Where |
+| --- | --- |
+| Go2 Edu + ball + 2 goals | `robostriker/xmls/go2_mjx_feetonly.xml`, `scene_football.xml` (feet-only collisions; ball collides with floor + feet) |
+| **Gap 1** domain randomisation — floor μ∈[0.3,1.2], mass ±15 %, motor strength ±10 %, ball contact | `robostriker/randomize.py` (wired into PPO via `randomization_fn`) |
+| + external push disturbances every 2–5 s | in-env impulse in `football.py:_maybe_push` |
+| **Gap 2** actuator latency — 1–3-step control-delay buffer @ 50 Hz + action history in obs | `football.py` (`action_buffer`, `last_act`/`last_last_act`) |
+| **Gap 3** energy efficiency — `energy = Σ τ²·\|q̇\|` reward term | `football.py:_cost_energy` |
+| **Gap 4** ball contact physics — randomised restitution / friction / `solref` | `randomize.py` (carpet vs. tile) |
+| **Gap 5** reward-hacking prevention — hierarchical reward + fall/height termination | `football.py:_get_reward`, `_get_termination` |
+| directed kicking | `ball_vel_to_goal` + `alignment` + `goal_scored` rewards |
+
+The policy is an asymmetric actor-critic (brax PPO): the actor sees the noisy `state` (65-d, proprioception
++ ball/goal features + action history); the critic sees the `privileged_state` (144-d, true velocities, full
+ball state, contacts, latency). Config in `robostriker/config.py`.
+
+### Not built here (deployment-side, out of scope for the sim env)
+Perception (YOLOv8/SLAM), the ROS2↔SDK bridge, and the real-robot kick sub-policy from the proposal's
+Phases II–III are hardware/deployment work, not part of this simulation environment. The `Go2Football`
+reward already induces kicking; a dedicated learned kick primitive can be layered on later.
