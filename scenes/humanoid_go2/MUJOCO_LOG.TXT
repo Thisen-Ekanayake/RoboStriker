@@ -1,0 +1,15 @@
+WARNING Fri Jul  3 22:22:18 2026: Attach conflict when attaching 'go2' to 'humanoid + go2 edu', policy is 'warning'
+iterations: parent has 100, child has 1, keeping parent value
+ls_iterations: parent has 50, child has 5, keeping parent value
+impratio: parent has 1, child has 100, keeping parent value
+
+WARNING Fri Jul  3 22:22:51 2026: Attach conflict when attaching 'go2' to 'humanoid + go2 edu', policy is 'warning'
+iterations: parent has 100, child has 1, keeping parent value
+ls_iterations: parent has 50, child has 5, keeping parent value
+impratio: parent has 1, child has 100, keeping parent value
+
+WARNING Fri Jul  3 22:23:41 2026: Attach conflict when attaching 'go2' to 'humanoid + go2 edu', policy is 'warning'
+iterations: parent has 100, child has 1, keeping parent value
+ls_iterations: parent has 50, child has 5, keeping parent value
+impratio: parent has 1, child has 100, keeping parent value
+

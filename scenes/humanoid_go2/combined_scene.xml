@@ -1,0 +1,58 @@
+<mujoco model="humanoid + go2 edu">
+  <!--
+    Two whole robots in one physics world via the attach/submodel mechanism.
+    Each submodel is compiled with its OWN <compiler> (humanoid = degrees,
+    go2 = radians) and every element is namespaced with a prefix, so the two
+    "floor" geoms / duplicate material names / actuators never collide.
+    Only the robot body subtrees are attached; this scene provides the single
+    shared floor, skybox and lighting.
+  -->
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005"/>
+
+  <statistic center="0 0 0.6" extent="2.5" meansize="0.05"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="140" elevation="-20" offwidth="1280" offheight="720"/>
+    <map force="0.1" zfar="30"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="512"/>
+    <texture name="groundplane" type="2d" builtin="checker" mark="edge"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+
+    <model name="humanoid" file="humanoid.xml"/>
+    <model name="go2" file="go2_mjx_feetonly.xml"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" condim="3"/>
+    <light name="sun" directional="true" diffuse="0.6 0.6 0.6" specular="0.2 0.2 0.2" pos="0 0 4" dir="0 0 -1"/>
+
+    <!-- Humanoid on the +Y side -->
+    <frame pos="0 1.2 0">
+      <attach model="humanoid" body="torso" prefix="hum_"/>
+    </frame>
+
+    <!-- Unitree Go2 (Edu) on the -Y side -->
+    <frame pos="0 -1.2 0">
+      <attach model="go2" body="base" prefix="go2_"/>
+    </frame>
+  </worldbody>
+
+  <keyframe>
+    <!-- Both robots standing. Go2 legs at home (thigh 0.9, calf -1.8); ctrl holds the stance. -->
+    <key name="home"
+         qpos="0 1.2 1.282 1 0 0 0
+               0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+               0 -1.2 0.3 1 0 0 0
+               0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8"
+         ctrl="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+               0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8 0 0.9 -1.8"/>
+  </keyframe>
+</mujoco>
