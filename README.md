@@ -89,6 +89,26 @@ The policy is an asymmetric actor-critic (brax PPO): the actor sees the noisy `s
 + ball/goal features + action history); the critic sees the `privileged_state` (144-d, true velocities, full
 ball state, contacts, latency). Config in `robostriker/config.py`.
 
+## Interactive tools
+The offline train → mp4 loop is complemented by live, human-in-the-loop tools
+(see [docs/interactivity.md](docs/interactivity.md) for the roadmap and
+[docs/interactivity-plan.md](docs/interactivity-plan.md) for design decisions):
+
+```bash
+source env.sh
+python scripts/play_football.py        # trained policy live in the MuJoCo viewer:
+                                       #   Ctrl+right-drag the robot/ball, R reset,
+                                       #   B random ball, P shove robot, 1-9 scenarios
+python scripts/play_locomotion.py      # WASD-drive the joystick locomotion policy
+python scripts/eval_scenarios.py       # batch-evaluate scenarios/*.yaml -> table + JSON
+```
+
+Scenario presets (initial robot/ball placements — kickoff, breakaway,
+own-goal-danger, ...) are team-editable YAML in `scenarios/`. All three
+scripts take `--headless` / standard `--run` flags; the play scripts keep the
+MJX env in the loop so the policy sees the exact training observation
+pipeline, and mouse-drag forces from the GUI are fed back into the physics.
+
 ### Not built here (deployment-side, out of scope for the sim env)
 Perception (YOLOv8/SLAM), the ROS2↔SDK bridge, and the real-robot kick sub-policy from the proposal's
 Phases II–III are hardware/deployment work, not part of this simulation environment. The `Go2Football`

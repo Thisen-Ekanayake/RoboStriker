@@ -25,6 +25,9 @@ python scripts/train_football.py --quick    # short PPO run (+ 1080p eval.mp4)
 - [smoke_test_football.py](scripts/smoke_test_football.md) — step the Go2 football env
 - [train_football.py](scripts/train_football.md) — Go2 football PPO + domain randomization
 - [render_policy.py](scripts/render_policy.md) — re-render a checkpoint to HD video
+- [play_football.py](scripts/play_football.md) — live interactive viewer (drag, push, scenarios)
+- [play_locomotion.py](scripts/play_locomotion.md) — WASD teleop for the joystick policy
+- [eval_scenarios.py](scripts/eval_scenarios.md) — batch scenario evaluation → table + JSON
 
 ### `robostriker/` package
 - [package](robostriker/package.md) — overview + data flow
@@ -34,6 +37,11 @@ python scripts/train_football.py --quick    # short PPO run (+ 1080p eval.mp4)
 - [football.py](robostriker/football.md) — `Football` task (reset/step/obs/reward)
 - [randomize.py](robostriker/randomize.md) — domain randomization
 - [config.py](robostriker/config.md) — brax PPO hyperparameters
+- [scenarios.py](robostriker/scenarios.md) — named start-state scenarios (`scenarios/*.yaml`)
+
+### Interactivity
+- [interactivity.md](interactivity.md) — roadmap: viewer, teleop, unitree_mujoco, telemetry
+- [interactivity-plan.md](interactivity-plan.md) — implementation plan + design decisions
 
 ### Models (`robostriker/xmls/`)
 - [go2_mjx_feetonly.xml](robostriker/xmls/go2_mjx_feetonly.md) — Go2 robot MJCF
