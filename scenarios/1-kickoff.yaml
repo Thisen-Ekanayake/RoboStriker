@@ -1,0 +1,7 @@
+name: kickoff
+description: Baseline start — robot behind the centre spot, ball straight ahead.
+robot:
+  xy: [-0.5, 0.0]
+  yaw: 0.0
+ball:
+  xy: [0.5, 0.0]

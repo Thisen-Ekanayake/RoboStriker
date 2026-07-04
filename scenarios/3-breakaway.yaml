@@ -1,0 +1,7 @@
+name: breakaway
+description: Ball close to the target goal — should be a quick score.
+robot:
+  xy: [1.2, 0.0]
+  yaw: 0.0
+ball:
+  xy: [2.0, 0.0]

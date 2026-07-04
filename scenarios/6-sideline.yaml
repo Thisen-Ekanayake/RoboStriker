@@ -1,0 +1,7 @@
+name: sideline
+description: Ball near the +y sideline — dribbling along the edge risks out-of-bounds.
+robot:
+  xy: [0.0, 0.8]
+  yaw: 0.0
+ball:
+  xy: [0.8, 2.0]

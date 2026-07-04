@@ -1,0 +1,9 @@
+name: own-goal-danger
+description: >
+  Ball deep in the defensive half near the own (-x) goal; the robot starts
+  facing the wrong way and must go around the ball without scoring an own goal.
+robot:
+  xy: [-1.0, -0.5]
+  yaw: 3.14159
+ball:
+  xy: [-2.2, 0.3]
